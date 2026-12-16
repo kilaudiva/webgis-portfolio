@@ -194,11 +194,9 @@ export default function MapViewer({
     });
     map.addControl(new maplibregl.NavigationControl(), "top-right");
     map.addControl(new maplibregl.ScaleControl(), "bottom-left");
-    map.on("load", () => {
-      setReady(true);
-      onMapReady?.(map);
-    });
+    map.on("load", () => setReady(true));
     mapRef.current = map;
+    onMapReady?.(map);
     return () => {
       map.remove();
       mapRef.current = null;

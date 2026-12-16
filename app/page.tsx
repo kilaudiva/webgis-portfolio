@@ -12,15 +12,7 @@ export default async function Home() {
     getSettings(),
     supabase.from("projects").select("*").eq("published", true).order("created_at", { ascending: false }),
   ]);
-  const rawProjects = (data ?? []) as Project[];
-  const order = settings.projectOrder ?? [];
-  const orderMap = new Map(order.map((id, idx) => [id, idx]));
-  const projects = [...rawProjects].sort((a, b) => {
-    const ia = orderMap.has(a.id) ? orderMap.get(a.id)! : Number.MAX_SAFE_INTEGER;
-    const ib = orderMap.has(b.id) ? orderMap.get(b.id)! : Number.MAX_SAFE_INTEGER;
-    if (ia !== ib) return ia - ib;
-    return 0;
-  });
+  const projects = (data ?? []) as Project[];
 
   // ---- Spatial Desktop style
   if (settings.layout === "desktop") {

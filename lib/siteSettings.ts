@@ -212,7 +212,6 @@ export type SiteSettings = {
   desktop?: Desktop;
   headingFont?: string;
   bodyFont?: string;
-  projectOrder?: string[];
   sections: Section[];
 };
 
@@ -306,7 +305,6 @@ export function mergeSettings(raw: any): SiteSettings {
     desktop: mergeDesktop(raw.desktop),
     headingFont: raw.headingFont || undefined,
     bodyFont: raw.bodyFont || undefined,
-    projectOrder: Array.isArray(raw.projectOrder) ? raw.projectOrder.filter((x: any) => typeof x === "string") : undefined,
     sections: Array.isArray(raw.sections)
       ? raw.sections.map((s: any) => ({ ...SECTION_BASE, ...s }))
       : d.sections,
