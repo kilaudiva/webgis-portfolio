@@ -3,6 +3,7 @@ import Link from "next/link";
 import Desktop from "@/components/Desktop";
 import SectionView from "@/components/SectionView";
 import { getSettings, resolveSection } from "@/lib/siteSettings";
+import { applyOrder } from "@/lib/ordering";
 import type { Project } from "@/lib/types";
 
 export const revalidate = 60;
@@ -12,7 +13,8 @@ export default async function Home() {
     getSettings(),
     supabase.from("projects").select("*").eq("published", true).order("created_at", { ascending: false }),
   ]);
-  const projects = (data ?? []) as Project[];
+  // Phase 21: manual order set in Admin -> Projects (falls back to newest first)
+  const projects = applyOrder((data ?? []) as Project[], settings.order?.projects, (p) => p.id);
 
   // ---- Spatial Desktop style
   if (settings.layout === "desktop") {

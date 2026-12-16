@@ -3,7 +3,7 @@ import ReactMarkdown from "react-markdown";
 import Gallery from "./Gallery";
 import ProfileView from "./ProfileView";
 import type { Project } from "@/lib/types";
-import { fontStack, newProfile, parseLinks, safeHref, type Section, type SectionImage, type SectionPdf } from "@/lib/siteSettings";
+import { fontStack, newProfile, parseLinks, safeHref, type Section, type SectionImage, type SectionPdf, buttonVars } from "@/lib/siteSettings";
 
 const TITLE = {
   sm: "text-xl sm:text-2xl",
@@ -61,7 +61,24 @@ function Photos({ s, imgs, side }: { s: Section; imgs: SectionImage[]; side: boo
   );
 }
 
-export default function SectionView({ section: s, projects }: { section: Section; projects: Project[] }) {
+export default function SectionView(props: Parameters<typeof SectionBody>[0]) {
+  return (
+    <div className="contents" style={buttonVars(props.section.buttonColors)}>
+      <SectionBody {...props} />
+    </div>
+  );
+}
+
+function SectionBody({
+  section: s,
+  projects,
+  embedded,
+}: {
+  section: Section;
+  projects: Project[];
+  /** true when shown inside a desktop pop-up window */
+  embedded?: boolean;
+}) {
   const vars: Record<string, string> = {};
   const tf = fontStack(s.titleFont);
   const bf = fontStack(s.bodyFont);
@@ -72,6 +89,14 @@ export default function SectionView({ section: s, projects }: { section: Section
     ...vars,
     ...(bf ? { fontFamily: "var(--font-body)" } : {}),
   } as CSSProperties;
+
+  if (s.type === "profile" && embedded) {
+    return (
+      <section id={s.id} style={style}>
+        <ProfileView profile={s.profile ?? newProfile()} show={s.profileShow} embedded />
+      </section>
+    );
+  }
 
   if (s.type === "profile") {
     return (

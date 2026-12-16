@@ -167,6 +167,9 @@ export default function MapViewer({
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const onMapReadyRef = useRef(onMapReady);
+  onMapReadyRef.current = onMapReady;
+
   const addedRef = useRef<{ layerIds: string[]; sourceIds: string[] }>({
     layerIds: [],
     sourceIds: [],
@@ -194,9 +197,11 @@ export default function MapViewer({
     });
     map.addControl(new maplibregl.NavigationControl(), "top-right");
     map.addControl(new maplibregl.ScaleControl(), "bottom-left");
-    map.on("load", () => setReady(true));
+    map.on("load", () => {
+      setReady(true);
+      onMapReadyRef.current?.(map);
+    });
     mapRef.current = map;
-    onMapReady?.(map);
     return () => {
       map.remove();
       mapRef.current = null;

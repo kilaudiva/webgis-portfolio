@@ -74,6 +74,7 @@ export type StickyNote = {
 };
 
 export type DesktopIcon = {
+  buttonColors?: Record<string, string | undefined>;
   id: string;
   label: string;
   style: "text" | "folder" | "app" | "notes" | "badge" | "album" | "map" | "resume";
@@ -93,6 +94,11 @@ export type DesktopIcon = {
   windowFont?: string;
   windowPadding?: "none" | "compact" | "normal";
   autoOpen?: boolean;
+  /** Popup heading / description, per icon. Empty text = use the section's own text. */
+  hideHeading?: boolean;
+  hideDescription?: boolean;
+  headingText?: string;
+  descriptionText?: string; // markdown
   x?: number; // percent
   y?: number;
 };
@@ -149,6 +155,135 @@ export type Desktop = {
   };
 };
 
+export type ProfileTheme = {
+  layoutMode?: "exe-card" | "classic";
+  // Top .exe Profile Window
+  windowTitle?: string; // e.g. "Kilau Diva Piani.exe"
+  windowTitleBg?: string;
+  windowTitleColor?: string;
+  windowBg?: string;
+  windowBg2?: string;
+  windowBgImage?: string;
+  windowBgOpacity?: number; // 0.1 .. 1
+  borderColor?: string;
+  borderWidth?: number; // px
+  windowRadius?: number; // px
+  // Photo frame
+  photoShape?: "rounded-rect" | "circle" | "square" | "arch";
+  photoBorderColor?: string;
+  photoBorderWidth?: number;
+  photoRadius?: number;
+  photoBg?: string;
+  // Decorative Header Typography & Emblem
+  scriptPrefix?: string; // e.g. "G" or "S" decorative script initial
+  displayTitleTop?: string; // e.g. "WebGIS" or "Spatial"
+  displayTitleBottom?: string; // e.g. "Analyst" or "Student"
+  scriptFont?: string;
+  displayFont?: string;
+  emblemStyle?: "star" | "compass" | "sparkles" | "heart" | "none" | "custom";
+  emblemColor?: string;
+  emblemCustomUrl?: string;
+  // Form-like Profile Fields (Full Name / Role / Location etc.)
+  field1Label?: string; // default "Full Name"
+  field2Label?: string; // default "Role / Focus"
+  field3Label?: string; // default "Location / Base"
+  field3Value?: string; // optional override (falls back to location)
+  fieldBg?: string;
+  fieldBorderColor?: string;
+  fieldLabelColor?: string;
+  fieldTextColor?: string;
+  fieldRadius?: number;
+  // Lower Tabbed Window
+  tabWindowBg?: string;
+  tabWindowBgOpacity?: number;
+  tabActiveBg?: string;
+  tabActiveText?: string;
+  tabInactiveText?: string;
+  tabBarBg?: string;
+  tabHeaderTitle?: string; // default "Profile"
+  filterPillBg?: string;
+  filterPillText?: string;
+  // Row Cards (Experience, Education, Certifications, etc.)
+  rowBg?: string;
+  rowBgOpacity?: number;
+  rowBorderColor?: string;
+  rowRadius?: number;
+  iconBoxBg?: string;
+  iconBoxBorderColor?: string;
+  iconBoxRadius?: number;
+  // Buttons & Links
+  buttonBg?: string;
+  buttonText?: string;
+  buttonBorderColor?: string;
+  buttonRadius?: number;
+  buttonOpacity?: number;
+  // Fonts & Text Colors
+  headingFont?: string;
+  bodyFont?: string;
+  monoFont?: string;
+  primaryTextColor?: string;
+  mutedTextColor?: string;
+  accentColor?: string;
+  // Custom Tab Labels
+  tabLabels?: Record<string, string>;
+
+  // ---- Phase 21 additions (all optional, old saved themes keep working) ----
+  // Layout / mobile
+  mobileSideBySide?: boolean; // keep photo + header side by side on phones (like the reference). default true
+  photoPosition?: "left" | "right";
+  photoWidth?: number; // px, desktop (default 195)
+  photoWidthMobile?: number; // px, phones (default 112)
+  photoAspect?: number; // height / width (default 1.18)
+  photoFit?: "cover" | "contain";
+  photoFocusX?: number; // 0..100
+  photoFocusY?: number; // 0..100
+  photoShadow?: boolean;
+  photoPlaceholder?: string; // text shown when there is no photo
+  // Window bar & border
+  showTitleBar?: boolean;
+  titleBarStyle?: "dots" | "mac" | "none";
+  borderStyle?: "solid" | "dashed" | "dotted" | "double";
+  windowShadow?: boolean;
+  // Show / hide parts of the top card
+  showScript?: boolean;
+  showDisplayTitle?: boolean;
+  showFields?: boolean;
+  showButtons?: boolean;
+  // Sizes
+  scriptSize?: number; // px (desktop)
+  displayTitleSize?: number; // px (desktop)
+  fieldBorderWidth?: number;
+  // Lower tabbed window
+  tabWindowBgImage?: string;
+  tabRadius?: number;
+  showExpandButton?: boolean;
+  showSortPill?: boolean;
+  sortPillNewest?: string;
+  sortPillOldest?: string;
+  // Entry rows
+  rowEnd?: "none" | "checkbox" | "chevron";
+  rowGap?: number; // px between rows
+  rowBorderWidth?: number;
+  rowBorderStyle?: "solid" | "dashed" | "dotted";
+  rowShadow?: boolean;
+  rowTitleSize?: number; // px
+  rowTextSize?: number; // px
+  // Logo / icon box
+  logoSize?: number; // px
+  logoFit?: "contain" | "cover";
+  iconBoxBorderWidth?: number;
+  // Floating "+" button
+  showFab?: boolean;
+  fabLabel?: string;
+  fabHref?: string; // empty = main contact button link
+  fabBg?: string;
+  fabText?: string;
+  // Empty state text
+  emptyText?: string;
+  // Inside desktop pop-up windows the card is flat (no second window frame). Tick to keep the frames.
+  popupFrame?: boolean;
+};
+
 export type Profile = {
   name: string;
   headline: string;
@@ -158,10 +293,10 @@ export type Profile = {
   coverColor?: string;
   coverColor2?: string;
   about?: string; // markdown
-  experience: { title: string; org: string; period?: string; location?: string; description?: string }[];
-  education: { school: string; degree?: string; period?: string; description?: string }[];
+  experience: { title: string; org: string; period?: string; location?: string; description?: string; logoUrl?: string }[];
+  education: { school: string; degree?: string; period?: string; description?: string; logoUrl?: string }[];
   skills?: string; // comma separated
-  certifications: { name: string; issuer?: string; year?: string }[];
+  certifications: { name: string; issuer?: string; year?: string; description?: string; logoUrl?: string }[];
   languages?: string;
   gallery: SectionImage[];
   articles?: ArticleItem[];
@@ -169,9 +304,11 @@ export type Profile = {
   contactLabel?: string;
   contactHref?: string;
   links?: string; // Label | url per line
+  theme?: ProfileTheme;
 };
 
 export type Section = {
+  buttonColors?: Record<string, string | undefined>;
   id: string;
   type: SectionType;
   visible: boolean;
@@ -204,6 +341,8 @@ export type Section = {
 };
 
 export type SiteSettings = {
+  /** Site-wide button colors; keys become CSS variables */
+  buttonColors?: Record<string, string | undefined>;
   siteName: string;
   role: string;
   footerText: string; // {year} is replaced
@@ -213,6 +352,12 @@ export type SiteSettings = {
   headingFont?: string;
   bodyFont?: string;
   sections: Section[];
+  /** Phase 21: manual order saved from Admin -> Projects tab (ids of rows in the `projects` table). */
+  order?: SiteOrder;
+};
+
+export type SiteOrder = {
+  projects?: string[];
 };
 
 const SECTION_BASE: Omit<Section, "id" | "type"> = {
@@ -305,6 +450,11 @@ export function mergeSettings(raw: any): SiteSettings {
     desktop: mergeDesktop(raw.desktop),
     headingFont: raw.headingFont || undefined,
     bodyFont: raw.bodyFont || undefined,
+    buttonColors: raw.buttonColors && typeof raw.buttonColors === "object" ? raw.buttonColors : undefined,
+    order:
+      raw.order && typeof raw.order === "object"
+        ? { projects: Array.isArray(raw.order.projects) ? raw.order.projects.filter((x: unknown) => typeof x === "string") : undefined }
+        : undefined,
     sections: Array.isArray(raw.sections)
       ? raw.sections.map((s: any) => ({ ...SECTION_BASE, ...s }))
       : d.sections,
@@ -336,6 +486,7 @@ export function fontVars(s: SiteSettings): CSSProperties {
   const b = fontStack(s.bodyFont);
   if (h) v["--font-heading"] = h;
   if (b) v["--font-body"] = b;
+  for (const [k, c] of Object.entries(s.buttonColors ?? {})) if (c) v[`--${k}`] = c;
   return v as CSSProperties;
 }
 
@@ -357,6 +508,106 @@ export function parseLinks(text?: string): { label: string; href: string }[] {
     .filter(Boolean) as { label: string; href: string }[];
 }
 
+export function defaultProfileTheme(): ProfileTheme {
+  return {
+    layoutMode: "exe-card",
+    windowTitle: "",
+    windowTitleBg: "#f2ece9",
+    windowTitleColor: "#4a3b36",
+    windowBg: "#ffffff",
+    windowBgOpacity: 1,
+    borderColor: "#8c7a75",
+    borderWidth: 1.5,
+    windowRadius: 22,
+    photoShape: "rounded-rect",
+    photoBorderColor: "#8c7a75",
+    photoBorderWidth: 1.5,
+    photoRadius: 16,
+    photoBg: "#f8eff1",
+    scriptPrefix: "",
+    displayTitleTop: "GIS",
+    displayTitleBottom: "Analyst",
+    emblemStyle: "star",
+    emblemColor: "#57433c",
+    field1Label: "Full Name",
+    field2Label: "Role / Focus",
+    field3Label: "Location",
+    fieldBg: "#fdf2f4",
+    fieldBorderColor: "#9c8a85",
+    fieldLabelColor: "#57433c",
+    fieldTextColor: "#3d2f2b",
+    fieldRadius: 10,
+    tabWindowBg: "#ffffff",
+    tabWindowBgOpacity: 1,
+    tabActiveBg: "#ffffff",
+    tabActiveText: "#3d2f2b",
+    tabInactiveText: "#6e5c57",
+    tabBarBg: "#f6f1ef",
+    filterPillBg: "#e3e8ff",
+    filterPillText: "#3d2f2b",
+    rowBg: "#ffffff",
+    rowBgOpacity: 1,
+    rowBorderColor: "#a89893",
+    rowRadius: 16,
+    iconBoxBg: "#fdf2f4",
+    iconBoxBorderColor: "#9c8a85",
+    iconBoxRadius: 10,
+    buttonBg: "#fdf2f4",
+    buttonText: "#4a3b36",
+    buttonBorderColor: "#8c7a75",
+    buttonRadius: 999,
+    buttonOpacity: 1,
+    primaryTextColor: "#3d2f2b",
+    mutedTextColor: "#75635e",
+    accentColor: "#57433c",
+    mobileSideBySide: true,
+    photoPosition: "left",
+    photoWidth: 195,
+    photoWidthMobile: 112,
+    photoAspect: 1.18,
+    photoFit: "cover",
+    photoFocusX: 50,
+    photoFocusY: 50,
+    photoShadow: true,
+    photoPlaceholder: "Upload Photo",
+    showTitleBar: true,
+    titleBarStyle: "dots",
+    borderStyle: "solid",
+    windowShadow: true,
+    showScript: true,
+    showDisplayTitle: true,
+    showFields: true,
+    showButtons: true,
+    fieldBorderWidth: 1.5,
+    tabRadius: 12,
+    showExpandButton: true,
+    showSortPill: true,
+    sortPillNewest: "Newest",
+    sortPillOldest: "Oldest",
+    rowEnd: "checkbox",
+    rowGap: 12,
+    rowBorderWidth: 1.5,
+    rowBorderStyle: "solid",
+    rowShadow: false,
+    logoSize: 48,
+    logoFit: "contain",
+    iconBoxBorderWidth: 1.5,
+    showFab: true,
+    fabLabel: "+",
+    tabLabels: {
+      experience: "Experience",
+      education: "Education",
+      certifications: "Achievements",
+      skills: "Skills",
+      about: "About",
+      languages: "Languages",
+      webmaps: "WebMaps",
+      articles: "Articles",
+      gallery: "Albums",
+    },
+  };
+}
+
 export function newProfile(): Profile {
   return {
     name: site.name,
@@ -374,6 +625,7 @@ export function newProfile(): Profile {
     contactLabel: "Contact me",
     contactHref: `mailto:${site.email}`,
     links: site.links.map((l) => `${l.label} | ${l.href}`).join("\n"),
+    theme: defaultProfileTheme(),
   };
 }
 
@@ -469,6 +721,17 @@ export function resolveSection(s: Section, all: Section[]): Section {
   if (s.type !== "profile" || !s.sourceId) return s;
   const src = all.find((x) => x.id === s.sourceId && x.type === "profile");
   return src?.profile ? { ...s, profile: src.profile } : s;
+}
+
+/** Applies an icon's heading settings to a section shown in its popup (the saved section is not changed) */
+export function applyIconHeading(s: Section, icon: DesktopIcon, isFirst: boolean): Section {
+  if (s.type === "profile") return s; // profile cards have no section heading
+  return {
+    ...s,
+    eyebrow: icon.hideHeading ? undefined : s.eyebrow,
+    title: icon.hideHeading ? "" : (isFirst && icon.headingText) || s.title,
+    body: icon.hideDescription ? "" : (isFirst && icon.descriptionText) || s.body,
+  };
 }
 
 /** Creates the 6 default macOS desktop icons + the sections (windows) behind them */
@@ -581,4 +844,8 @@ export function desktopPreset(s: SiteSettings): SiteSettings {
   ];
 
   return { ...s, layout: "desktop", sections, desktop: { ...(s.desktop ?? defaultDesktop()), icons } };
+}
+
+export function buttonVars(c?: Record<string, string | undefined>): CSSProperties {
+  return Object.fromEntries(Object.entries(c ?? {}).filter(([, v]) => v).map(([k, v]) => [`--${k}`, v])) as CSSProperties;
 }

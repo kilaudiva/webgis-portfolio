@@ -1,5 +1,6 @@
 "use client";
 
+import ButtonColorFields from "@/components/admin/ButtonColorFields";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -164,6 +165,34 @@ export default function SiteEditor() {
           onChange={(e) => patch({ footerText: e.target.value })} />
       </div>
 
+      <div className="space-y-3 rounded-xl border bg-white p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-semibold">Button colors (whole site)</h2>
+          <button type="button" onClick={() => patch({ buttonColors: undefined })} className="rounded border px-2.5 py-1 text-xs">
+            Reset to theme colors
+          </button>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {[
+            ["btn-bg", "Button fill", "#fdf2f4"],
+            ["btn-border", "Button outline", "#8c7a75"],
+            ["btn-text", "Button text", "#4a3b36"],
+            ["pill-bg", "Selected fill", "#e3e8ff"],
+            ["pill-border", "Selected outline", "#8c7a75"],
+            ["pill-text", "Selected text", "#3d2f2b"],
+          ].map(([key, label, fallback]) => (
+            <label key={key} className="flex items-center gap-2 text-sm">
+              <input
+                type="color"
+                value={settings.buttonColors?.[key] ?? fallback}
+                onChange={(e) => patch({ buttonColors: { ...settings.buttonColors, [key]: e.target.value } })}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </div>
+
       <FontLibrary
         fonts={settings.fonts}
         headingFont={settings.headingFont}
@@ -219,6 +248,12 @@ export default function SiteEditor() {
         </div>
 
         <SectionFields section={cur} fonts={settings.fonts} onChange={patchSection} allSections={settings.sections} />
+
+        <ButtonColorFields
+          title="Buttons in this section"
+          value={cur.buttonColors}
+          onChange={(v) => setSettings((s) => ({ ...s, sections: s.sections.map((x) => (x.id === cur.id ? { ...x, buttonColors: v } : x)) }))}
+        />
 
         <div className="flex gap-2 text-sm">
           <button onClick={() => move(-1)} className="rounded border px-3 py-1.5">Up</button>

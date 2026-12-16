@@ -121,14 +121,14 @@ export default function StoryEditor() {
         const { error } = await supabase.from("story_chapters").insert(rows);
         if (error) throw error;
       }
-      const oldIds = (old ?? []).map((o: any) => o.id);
+      const oldIds = (old ?? []).map((o: { id: string }) => o.id);
       if (oldIds.length) {
         const { error } = await supabase.from("story_chapters").delete().in("id", oldIds);
         if (error) throw error;
       }
       setMsg(`Saved ${rows.length} chapter(s).`);
-    } catch (e: any) {
-      setMsg(`Error: ${e.message ?? e}`);
+    } catch (e: unknown) {
+      setMsg(`Error: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       setSaving(false);
     }
@@ -146,7 +146,9 @@ export default function StoryEditor() {
             layers={layers}
             camera={camera}
             visibleLayerIds={cur.layerIds.length ? cur.layerIds : undefined}
-            onMapReady={(m) => (mapRef.current = m)}
+            onMapReady={(m) => {
+              mapRef.current = m;
+            }}
             flyDuration={1200}
           />
         </div>

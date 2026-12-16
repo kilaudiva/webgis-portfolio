@@ -1,9 +1,12 @@
 "use client";
 
+import { buttonVars } from "@/lib/siteSettings";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import ReactMarkdown from "react-markdown";
 import SectionView from "./SectionView";
 import IconArt from "./DeskIcon";
 import {
+  applyIconHeading,
   fontStack,
   resolveSection,
   type DesktopIcon,
@@ -11,6 +14,36 @@ import {
   type StickyNote,
 } from "@/lib/siteSettings";
 import type { Project } from "@/lib/types";
+
+/** Sections of one popup, with the icon's own heading / description settings */
+function WindowContent({ icon, sections, projects }: { icon: DesktopIcon; sections: SiteSettings["sections"]; projects: Project[] }) {
+  const shown = icon.sectionIds.flatMap((sid) => {
+    const s = sections.find((x) => x.id === sid);
+    return s ? [resolveSection(s, sections)] : [];
+  });
+  // Profile cards (and empty windows) have no heading of their own, so custom text is drawn above them
+  const needsIntro = !shown[0] || shown[0].type === "profile";
+  const heading = needsIntro && !icon.hideHeading ? icon.headingText : undefined;
+  const description = needsIntro && !icon.hideDescription ? icon.descriptionText : undefined;
+
+  return (
+    <>
+      {(heading || description) && (
+        <div className="px-4 pt-6">
+          {heading && <h2 className="text-2xl font-bold leading-tight sm:text-3xl">{heading}</h2>}
+          {description && (
+            <div className="md mt-3 opacity-90">
+              <ReactMarkdown>{description}</ReactMarkdown>
+            </div>
+          )}
+        </div>
+      )}
+      {shown.map((s, i) => (
+        <SectionView key={s.id} section={applyIconHeading(s, icon, i === 0)} projects={projects} embedded />
+      ))}
+    </>
+  );
+}
 
 type Win = { id: string; x: number; y: number; z: number; max: boolean; min: boolean };
 
@@ -956,15 +989,14 @@ export default function Desktop({
                   className="min-h-0 flex-1 select-text overflow-y-auto"
                   style={popupBodyStyle(icon, ws)}
                 >
-                  {icon.sectionIds.map((sid) => {
-                    const s = sections.find((x) => x.id === sid);
-                    return s ? <SectionView key={sid} section={resolveSection(s, sections)} projects={projects} /> : null;
-                  })}
+                  <div className="contents" style={buttonVars(icon.buttonColors)}>
+                  <WindowContent icon={icon} sections={sections} projects={projects} />
                   {icon.sectionIds.length === 0 && (
                     <p className="p-6 text-sm text-slate-500">
                       This window has no content yet. Assign sections to this icon in the admin.
                     </p>
                   )}
+                  </div>
                 </div>
               </div>
             );
