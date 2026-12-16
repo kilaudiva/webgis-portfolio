@@ -152,6 +152,7 @@ type Props = {
   osmCustomUrl?: string;
   className?: string;
   flyDuration?: number;
+  onMapReady?: (map: maplibregl.Map) => void;
 };
 
 export default function MapViewer({
@@ -162,6 +163,7 @@ export default function MapViewer({
   osmCustomUrl,
   className = "h-full w-full",
   flyDuration = 2000,
+  onMapReady,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -192,7 +194,10 @@ export default function MapViewer({
     });
     map.addControl(new maplibregl.NavigationControl(), "top-right");
     map.addControl(new maplibregl.ScaleControl(), "bottom-left");
-    map.on("load", () => setReady(true));
+    map.on("load", () => {
+      setReady(true);
+      onMapReady?.(map);
+    });
     mapRef.current = map;
     return () => {
       map.remove();

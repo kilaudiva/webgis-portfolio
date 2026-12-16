@@ -458,7 +458,6 @@ export function mergeDesktop(raw: any): Desktop {
     windowStyle: { ...d.windowStyle, ...(raw.windowStyle ?? {}) },
     icons: Array.isArray(raw.icons)
       ? raw.icons.map((i: any) => ({
-          sectionIds: [],
           ...i,
           sectionIds: Array.isArray(i.sectionIds) ? i.sectionIds : [],
         }))
