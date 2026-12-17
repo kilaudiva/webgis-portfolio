@@ -41,6 +41,8 @@ export type ArticleItem = {
   tags?: string;
   coverUrl?: string;
   body: string; // markdown
+  url?: string; // original link (Medium, blog, PDF...)
+  embeddable?: boolean; // the original page allows being shown in an iframe
 };
 
 export type WebMapLinkItem = {
@@ -74,10 +76,6 @@ export type StickyNote = {
 };
 
 export type DesktopIcon = {
-  ownStyle?: boolean; // true = keep section colors instead of the album look
-  hideHeading?: boolean;
-  heading?: string; // replaces the section titles in this window
-  subheading?: string;
   buttonColors?: Record<string, string | undefined>;
   id: string;
   label: string;
@@ -98,6 +96,11 @@ export type DesktopIcon = {
   windowFont?: string;
   windowPadding?: "none" | "compact" | "normal";
   autoOpen?: boolean;
+  /** Popup heading / description, per icon. Empty text = use the section's own text. */
+  hideHeading?: boolean;
+  hideDescription?: boolean;
+  headingText?: string;
+  descriptionText?: string; // markdown
   x?: number; // percent
   y?: number;
 };
@@ -720,6 +723,17 @@ export function resolveSection(s: Section, all: Section[]): Section {
   if (s.type !== "profile" || !s.sourceId) return s;
   const src = all.find((x) => x.id === s.sourceId && x.type === "profile");
   return src?.profile ? { ...s, profile: src.profile } : s;
+}
+
+/** Applies an icon's heading settings to a section shown in its popup (the saved section is not changed) */
+export function applyIconHeading(s: Section, icon: DesktopIcon, isFirst: boolean): Section {
+  if (s.type === "profile") return s; // profile cards have no section heading
+  return {
+    ...s,
+    eyebrow: icon.hideHeading ? undefined : s.eyebrow,
+    title: icon.hideHeading ? "" : (isFirst && icon.headingText) || s.title,
+    body: icon.hideDescription ? "" : (isFirst && icon.descriptionText) || s.body,
+  };
 }
 
 /** Creates the 6 default macOS desktop icons + the sections (windows) behind them */

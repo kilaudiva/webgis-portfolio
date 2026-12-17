@@ -63,7 +63,7 @@ function Photos({ s, imgs, side }: { s: Section; imgs: SectionImage[]; side: boo
 
 export default function SectionView(props: Parameters<typeof SectionBody>[0]) {
   return (
-    <div className={`contents ${props.albumStyle && (props.section.type === "projects" || props.section.type === "pdf") ? "album-theme" : ""}`} style={buttonVars(props.section.buttonColors)}>
+    <div className="contents" style={buttonVars(props.section.buttonColors)}>
       <SectionBody {...props} />
     </div>
   );
@@ -73,16 +73,11 @@ function SectionBody({
   section: s,
   projects,
   embedded,
-  hideTitle,
-  hideIntro,
 }: {
   section: Section;
   projects: Project[];
   /** true when shown inside a desktop pop-up window */
   embedded?: boolean;
-  hideTitle?: boolean;
-  albumStyle?: boolean;
-  hideIntro?: boolean; // only used by the projects section, where body is an intro line
 }) {
   const vars: Record<string, string> = {};
   const tf = fontStack(s.titleFont);
@@ -125,10 +120,10 @@ function SectionBody({
 
   const textBlock = (
     <div className={side ? "" : `max-w-3xl ${BLOCK[s.align]}`}>
-      {!hideTitle && s.eyebrow && <p className="mb-2 text-xs font-semibold uppercase tracking-widest opacity-70">{s.eyebrow}</p>}
-      {!hideTitle && s.title && <Title className={`${TITLE[s.titleSize]} font-bold leading-tight`}>{s.title}</Title>}
+      {s.eyebrow && <p className="mb-2 text-xs font-semibold uppercase tracking-widest opacity-70">{s.eyebrow}</p>}
+      {s.title && <Title className={`${TITLE[s.titleSize]} font-bold leading-tight`}>{s.title}</Title>}
 
-      {s.body.trim() && !(hideIntro && s.type === "projects") && (
+      {s.body.trim() && (
         <div className={`md mt-3 opacity-90 ${TEXT[s.textSize]}`}>
           <ReactMarkdown>{s.body}</ReactMarkdown>
         </div>

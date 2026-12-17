@@ -1190,7 +1190,7 @@ export default function ProfileView({ profile: p, show, embedded }: { profile: P
                         className="px-3 py-1 text-xs font-medium"
                         style={btnStyle}
                       >
-                        Open in new page &nearr;
+                        Open in new page ↗
                       </a>
                     </div>
                     <div className="h-[60vh] min-h-[400px] w-full bg-slate-100">
@@ -1230,7 +1230,7 @@ export default function ProfileView({ profile: p, show, embedded }: { profile: P
                             className="px-3 py-1 text-xs font-medium"
                             style={btnStyle}
                           >
-                            Open &nearr;
+                            Open ↗
                           </a>
                         </div>
                       </div>
@@ -1259,28 +1259,51 @@ export default function ProfileView({ profile: p, show, embedded }: { profile: P
                     )}
                     <h2 className="text-xl font-bold">{openArticle.title}</h2>
                     {openArticle.subtitle && <p className="mt-1 text-sm opacity-75">{openArticle.subtitle}</p>}
-                    <div className="md mt-4 text-sm leading-relaxed">
-                      <ReactMarkdown>{openArticle.body}</ReactMarkdown>
-                    </div>
+                    {isUrl(openArticle.url) && (
+                      <a
+                        href={openArticle.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-block px-3 py-1 text-xs font-medium"
+                        style={btnStyle}
+                      >
+                        Open in new page ↗
+                      </a>
+                    )}
+                    {openArticle.body.trim() ? (
+                      <div className="md mt-4 break-words text-sm leading-relaxed [&_img]:h-auto [&_img]:max-w-full">
+                        <ReactMarkdown>{openArticle.body}</ReactMarkdown>
+                      </div>
+                    ) : isUrl(openArticle.url) && openArticle.embeddable ? (
+                      <iframe
+                        src={openArticle.url}
+                        title={openArticle.title}
+                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                        className="mt-4 h-[60vh] min-h-[400px] w-full rounded-lg border bg-white"
+                      />
+                    ) : isUrl(openArticle.url) ? (
+                      <p className="mt-4 text-sm opacity-75">The full article is on its original site. Use the button to read it.</p>
+                    ) : null}
                   </div>
                 ) : (
                   <div className={`grid gap-3 ${compact ? "grid-cols-1" : "grid-cols-2"}`}>
                     {articles.map((art) => (
-                      <button
-                        key={art.id}
-                        type="button"
-                        onClick={() => setOpenArticle(art)}
-                        className="flex flex-col overflow-hidden p-4 text-left transition hover:shadow-sm"
-                        style={rowCardStyle}
-                      >
+                      <div key={art.id} className="flex flex-col overflow-hidden p-4 transition hover:shadow-sm" style={rowCardStyle}>
+                      <button type="button" onClick={() => setOpenArticle(art)} className="flex flex-col text-left">
                         {isUrl(art.coverUrl) && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={art.coverUrl} alt={art.title} className="mb-2.5 h-32 w-full rounded-lg object-cover" />
                         )}
                         <h4 className="font-semibold" style={{ fontFamily: monoFont }}>{art.title}</h4>
                         {art.subtitle && <p className="mt-1 line-clamp-2 text-xs opacity-75">{art.subtitle}</p>}
-                        <span className="mt-2 text-xs font-semibold underline">Read note &rarr;</span>
+                        <span className="mt-2 text-xs font-semibold underline">{art.url ? "Read here" : "Read note"} &rarr;</span>
                       </button>
+                      {isUrl(art.url) && (
+                        <a href={art.url} target="_blank" rel="noopener noreferrer" className="mt-2 self-start text-xs font-semibold underline">
+                          Open in new page ↗
+                        </a>
+                      )}
+                      </div>
                     ))}
                   </div>
                 )}
