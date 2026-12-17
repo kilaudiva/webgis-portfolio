@@ -1271,7 +1271,7 @@ export default function ProfileView({ profile: p, show, embedded }: { profile: P
                       </a>
                     )}
                     {openArticle.body.trim() ? (
-                      <div className="md mt-4 break-words text-sm leading-relaxed [&_img]:h-auto [&_img]:max-w-full">
+                      <div className="md mt-4 break-words text-sm leading-relaxed [&_img]:h-auto [&_img]:max-w-full [&_p]:my-3 [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:pl-3 [&_blockquote]:opacity-80 [&_h1]:mb-2 [&_h1]:mt-5 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-5 [&_h2]:text-xl [&_h2]:font-bold [&_h3]:mb-1 [&_h3]:mt-4 [&_h3]:text-base [&_h3]:font-bold [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-slate-800 [&_pre]:p-3 [&_pre]:text-slate-100">
                         <ReactMarkdown>{openArticle.body}</ReactMarkdown>
                       </div>
                     ) : isUrl(openArticle.url) && openArticle.embeddable ? (

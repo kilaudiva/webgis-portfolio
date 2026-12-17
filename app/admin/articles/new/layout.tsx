@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import AddArticleByLink from "@/components/admin/AddArticleByLink";
+import MarkdownHelp from "@/components/admin/MarkdownHelp";
 import { supabase } from "@/lib/supabase";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { mergeSettings, newProfile, type ArticleItem } from "@/lib/siteSettings";
@@ -33,8 +34,9 @@ export default function NewArticleLayout({ children }: { children: ReactNode }) 
   return (
     <>
       {session && (
-        <div className="mx-auto max-w-3xl px-4 pt-4">
+        <div className="mx-auto max-w-3xl space-y-3 px-4 pt-4">
           <AddArticleByLink onAdd={addArticle} />
+          <MarkdownHelp />
         </div>
       )}
       {children}
