@@ -63,7 +63,7 @@ function Photos({ s, imgs, side }: { s: Section; imgs: SectionImage[]; side: boo
 
 export default function SectionView(props: Parameters<typeof SectionBody>[0]) {
   return (
-    <div className="contents" style={buttonVars(props.section.buttonColors)}>
+    <div className={`contents ${props.albumStyle && (props.section.type === "projects" || props.section.type === "pdf") ? "album-theme" : ""}`} style={buttonVars(props.section.buttonColors)}>
       <SectionBody {...props} />
     </div>
   );
@@ -73,11 +73,16 @@ function SectionBody({
   section: s,
   projects,
   embedded,
+  hideTitle,
+  hideIntro,
 }: {
   section: Section;
   projects: Project[];
   /** true when shown inside a desktop pop-up window */
   embedded?: boolean;
+  hideTitle?: boolean;
+  albumStyle?: boolean;
+  hideIntro?: boolean; // only used by the projects section, where body is an intro line
 }) {
   const vars: Record<string, string> = {};
   const tf = fontStack(s.titleFont);
@@ -120,10 +125,10 @@ function SectionBody({
 
   const textBlock = (
     <div className={side ? "" : `max-w-3xl ${BLOCK[s.align]}`}>
-      {s.eyebrow && <p className="mb-2 text-xs font-semibold uppercase tracking-widest opacity-70">{s.eyebrow}</p>}
-      {s.title && <Title className={`${TITLE[s.titleSize]} font-bold leading-tight`}>{s.title}</Title>}
+      {!hideTitle && s.eyebrow && <p className="mb-2 text-xs font-semibold uppercase tracking-widest opacity-70">{s.eyebrow}</p>}
+      {!hideTitle && s.title && <Title className={`${TITLE[s.titleSize]} font-bold leading-tight`}>{s.title}</Title>}
 
-      {s.body.trim() && (
+      {s.body.trim() && !(hideIntro && s.type === "projects") && (
         <div className={`md mt-3 opacity-90 ${TEXT[s.textSize]}`}>
           <ReactMarkdown>{s.body}</ReactMarkdown>
         </div>
@@ -228,7 +233,7 @@ function SectionBody({
                         rel="noopener noreferrer"
                         className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
                       >
-                        Open in new tab &nearr;
+                        Open in new tab ↗
                       </a>
                       <a
                         href={doc.url}

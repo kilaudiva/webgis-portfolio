@@ -21,3 +21,14 @@ h1, h2, h3, h4, .font-heading {
 /* Hide the scrollbar on horizontally scrolling tab strips (profile card) */
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Portfolio and CV pop-ups share the Carto album look */
+.album-theme { --alb-line: #8c7a75; --alb-ink: #4a3b36; --alb-btn: #fdf2f4; --alb-pill: #e3e8ff; }
+.album-theme > section { background-color: #fff !important; color: var(--alb-ink) !important; }
+.album-theme .group.rounded-2xl { border: 1.5px solid var(--alb-line); border-radius: 20px; box-shadow: none; color: var(--alb-ink); }
+.album-theme .group.rounded-2xl h3 { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
+.album-theme .overflow-hidden.rounded-xl.border { border: 1.5px solid var(--alb-line); border-radius: 20px; box-shadow: none; color: var(--alb-ink); }
+.album-theme .overflow-hidden.rounded-xl.border a {
+  border: 1.5px solid var(--btn-border, var(--alb-line)); border-radius: 999px;
+  background: var(--btn-bg, var(--alb-btn)); color: var(--btn-text, var(--alb-ink));
+}

@@ -95,60 +95,6 @@ const NOTE_PALETTE = [
   { name: "Cream", bg: "#fffbeb", text: "#292524" },
 ];
 
-function HeadingFields({
-  icon,
-  sections,
-  onChange,
-}: {
-  icon: DesktopIcon;
-  sections: Section[];
-  onChange: (p: Partial<DesktopIcon>) => void;
-}) {
-  // the first ticked section provides the default text
-  const first = icon.sectionIds.map((id) => sections.find((s) => s.id === id)).find(Boolean);
-  const own = first && first.type !== "profile" ? first : undefined;
-
-  return (
-    <div className="space-y-1.5 rounded border bg-white p-2 text-sm">
-      <p className="text-xs font-semibold text-slate-700">Popup heading and description</p>
-
-      <label className="flex items-center gap-2">
-        <input type="checkbox" checked={!icon.hideHeading} onChange={(e) => onChange({ hideHeading: !e.target.checked })} />
-        Show heading
-      </label>
-      {!icon.hideHeading && (
-        <input
-          className={input}
-          aria-label="Popup heading"
-          placeholder={own?.title || "Add a heading (optional)"}
-          value={icon.headingText ?? ""}
-          onChange={(e) => onChange({ headingText: e.target.value || undefined })}
-        />
-      )}
-
-      <label className="flex items-center gap-2">
-        <input type="checkbox" checked={!icon.hideDescription} onChange={(e) => onChange({ hideDescription: !e.target.checked })} />
-        Show description
-      </label>
-      {!icon.hideDescription && (
-        <textarea
-          className={input}
-          rows={2}
-          aria-label="Popup description"
-          placeholder={own?.body || "Add a description (optional)"}
-          value={icon.descriptionText ?? ""}
-          onChange={(e) => onChange({ descriptionText: e.target.value || undefined })}
-        />
-      )}
-
-      <p className="text-xs text-slate-500">
-        Leave a box empty to keep the original text (shown in grey). Changes apply to this icon&apos;s popup only.
-        {own?.type === "text" && " In this text window, the description is the main text, so hiding it hides that text."}
-      </p>
-    </div>
-  );
-}
-
 const secLabel = (s: Section) => `${s.eyebrow || s.navLabel || s.title || s.type} (${s.id})`;
 
 export default function DesktopFields({
@@ -628,6 +574,22 @@ export default function DesktopFields({
 
                 <div className="grid grid-cols-2 gap-2">
                   <ColorField label="Icon accent color" value={ic.color} onChange={(v) => setIcon(i, { color: v })} />
+                  <div className="col-span-full space-y-2 rounded-lg border p-3">
+                    <label className="flex items-center gap-2 text-sm font-semibold">
+                      <input type="checkbox" checked={!ic.hideHeading} onChange={(e) => setIcon(i, { hideHeading: !e.target.checked })} />
+                      Show heading in this window
+                    </label>
+                    {!ic.hideHeading && (
+                      <>
+                        <input className="w-full rounded border px-2 py-1 text-sm" placeholder="Heading (empty = section title)" value={ic.heading ?? ""} onChange={(e) => setIcon(i, { heading: e.target.value || undefined })} />
+                        <textarea className="w-full rounded border px-2 py-1 text-sm" rows={2} placeholder="Subtitle (empty = section text)" value={ic.subheading ?? ""} onChange={(e) => setIcon(i, { subheading: e.target.value || undefined })} />
+                      </>
+                    )}
+                  </div>
+                  <label className="col-span-full flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={!ic.ownStyle} onChange={(e) => setIcon(i, { ownStyle: !e.target.checked })} />
+                    Carto album style (portfolio and PDF windows)
+                  </label>
                   <ButtonColorFields title="Buttons in this icon's window" value={ic.buttonColors} onChange={(v) => setIcon(i, { buttonColors: v })} />
                   <ColorField label="Popup title bar bg" value={ic.windowTitleBg} onChange={(v) => setIcon(i, { windowTitleBg: v })} />
                   <ColorField label="Popup body color" value={ic.windowBg} onChange={(v) => setIcon(i, { windowBg: v })} />
@@ -635,8 +597,6 @@ export default function DesktopFields({
                   <ColorField label="Popup title text" value={ic.windowTitleColor} onChange={(v) => setIcon(i, { windowTitleColor: v })} />
                   <ColorField label="Popup body text" value={ic.windowTextColor} onChange={(v) => setIcon(i, { windowTextColor: v })} />
                 </div>
-
-                <HeadingFields icon={ic} sections={settings.sections} onChange={(p) => setIcon(i, p)} />
 
                 {/* Per-Popup Background Image Upload */}
                 <div className="space-y-1 rounded border bg-white p-2 text-xs">

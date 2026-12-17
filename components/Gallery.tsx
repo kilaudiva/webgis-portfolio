@@ -29,8 +29,8 @@ export default function Gallery({ projects }: { projects: Project[] }) {
       onClick={() => setActive(label)}
       className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition ${
         active === label
-          ? "border border-[var(--pill-border,#0f172a)] bg-[var(--pill-bg,#0f172a)] text-[var(--pill-text,#fff)]"
-          : "border border-[var(--btn-border,#cbd5e1)] bg-[var(--btn-bg,#fff)] text-[var(--btn-text,#334155)] hover:brightness-95"
+          ? "border border-[var(--pill-border,var(--alb-line,#0f172a))] bg-[var(--pill-bg,var(--alb-pill,#0f172a))] text-[var(--pill-text,var(--alb-ink,#fff))]"
+          : "border border-[var(--btn-border,var(--alb-line,#cbd5e1))] bg-[var(--btn-bg,var(--alb-btn,#fff))] text-[var(--btn-text,var(--alb-ink,#334155))] hover:brightness-95"
       }`}
     >
       {label} <span className="opacity-60">{count}</span>
