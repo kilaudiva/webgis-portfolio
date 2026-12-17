@@ -371,7 +371,18 @@ function CartoLightbox({
   );
 }
 
-export default function ProfileView({ profile: p, show, embedded }: { profile: Profile; show?: string[]; embedded?: boolean }) {
+export default function ProfileView({
+  profile: p,
+  show,
+  embedded,
+  clearBg,
+}: {
+  profile: Profile;
+  show?: string[];
+  embedded?: boolean;
+  /** let the popup's own background color / image show through */
+  clearBg?: boolean;
+}) {
   const on = (k: string) => !show || show.length === 0 || show.includes(k);
   const t: ProfileTheme = { ...defaultProfileTheme(), ...(p.theme ?? {}) };
 
@@ -620,6 +631,13 @@ export default function ProfileView({ profile: p, show, embedded }: { profile: P
     fontFamily: bodyFont,
   };
 
+  if (clearBg) {
+    for (const layer of [topWindowStyle, tabWindowStyle]) {
+      layer.backgroundColor = "transparent";
+      layer.backgroundImage = undefined;
+    }
+  }
+
   const fieldBoxStyle: CSSProperties = {
     backgroundColor: t.fieldBg || "#fdf2f4",
     borderColor: t.fieldBorderColor || "#9c8a85",
@@ -811,7 +829,7 @@ export default function ProfileView({ profile: p, show, embedded }: { profile: P
     <div ref={rootRef} className={`text-left ${flat ? "" : "space-y-4"}`}>
       {/* 1. TOP RETRO .EXE PROFILE CARD */}
       {on("top") && (
-        <div className={`overflow-hidden backdrop-blur-sm ${winShadowCls}`} style={topWindowStyle}>
+        <div className={`overflow-hidden ${clearBg ? "" : "backdrop-blur-sm"} ${winShadowCls}`} style={topWindowStyle}>
           {/* Window Title Bar (3 circles + centered title) */}
           {t.showTitleBar !== false && !flat && (
             <div
@@ -970,7 +988,7 @@ export default function ProfileView({ profile: p, show, embedded }: { profile: P
 
       {/* 2. LOWER FOLDER-TABBED RETRO WINDOW (Experience, Education, Achievements, Skills, etc.) */}
       {availableTabs.length > 0 && (
-        <div className={`relative overflow-hidden backdrop-blur-sm ${winShadowCls}`} style={tabWindowStyle}>
+        <div className={`relative overflow-hidden ${clearBg ? "" : "backdrop-blur-sm"} ${winShadowCls}`} style={tabWindowStyle}>
           {/* Folder tab strip + expand toggle. Hidden in a pop-up with one tab: the pop-up title is enough */}
           {!(embedded && availableTabs.length === 1) && (
           <div

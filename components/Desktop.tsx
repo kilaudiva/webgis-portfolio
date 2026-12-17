@@ -4,6 +4,7 @@ import { buttonVars } from "@/lib/siteSettings";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import ReactMarkdown from "react-markdown";
 import SectionView from "./SectionView";
+import { albumLook } from "@/lib/albumLook";
 import IconArt from "./DeskIcon";
 import {
   applyIconHeading,
@@ -16,7 +17,17 @@ import {
 import type { Project } from "@/lib/types";
 
 /** Sections of one popup, with the icon's own heading / description settings */
-function WindowContent({ icon, sections, projects }: { icon: DesktopIcon; sections: SiteSettings["sections"]; projects: Project[] }) {
+function WindowContent({
+  icon,
+  sections,
+  projects,
+  clearBg,
+}: {
+  icon: DesktopIcon;
+  sections: SiteSettings["sections"];
+  projects: Project[];
+  clearBg: boolean;
+}) {
   const shown = icon.sectionIds.flatMap((sid) => {
     const s = sections.find((x) => x.id === sid);
     return s ? [resolveSection(s, sections)] : [];
@@ -39,7 +50,7 @@ function WindowContent({ icon, sections, projects }: { icon: DesktopIcon; sectio
         </div>
       )}
       {shown.map((s, i) => (
-        <SectionView key={s.id} section={applyIconHeading(s, icon, i === 0)} projects={projects} embedded />
+        <SectionView key={s.id} section={applyIconHeading(s, icon, i === 0)} projects={projects} look={albumLook(sections)} clearBg={clearBg} embedded />
       ))}
     </>
   );
@@ -110,6 +121,18 @@ function popupBodyStyle(icon: DesktopIcon, ws: NonNullable<SiteSettings["desktop
     style.backgroundImage = `linear-gradient(145deg, ${bg}, ${bg2})`;
   }
   return style;
+}
+
+/** True when a popup background was chosen, for this icon or as the default for all popups */
+function hasOwnBackground(icon: DesktopIcon, ws: NonNullable<SiteSettings["desktop"]>["windowStyle"]) {
+  return !!(
+    icon.windowBg ||
+    icon.windowBgColor2 ||
+    icon.windowBgImage ||
+    ws.bodyBg2 ||
+    ws.bodyImage ||
+    (ws.bodyBg && ws.bodyBg.toLowerCase() !== "#ffffff")
+  );
 }
 
 const NOTE_COLORS = [
@@ -990,7 +1013,7 @@ export default function Desktop({
                   style={popupBodyStyle(icon, ws)}
                 >
                   <div className="contents" style={buttonVars(icon.buttonColors)}>
-                  <WindowContent icon={icon} sections={sections} projects={projects} />
+                  <WindowContent icon={icon} sections={sections} projects={projects} clearBg={hasOwnBackground(icon, ws)} />
                   {icon.sectionIds.length === 0 && (
                     <p className="p-6 text-sm text-slate-500">
                       This window has no content yet. Assign sections to this icon in the admin.

@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import ReactMarkdown from "react-markdown";
 import Gallery from "./Gallery";
 import ProfileView from "./ProfileView";
+import type { AlbumLook } from "@/lib/albumLook";
 import type { Project } from "@/lib/types";
 import { fontStack, newProfile, parseLinks, safeHref, type Section, type SectionImage, type SectionPdf, buttonVars } from "@/lib/siteSettings";
 
@@ -73,11 +74,17 @@ function SectionBody({
   section: s,
   projects,
   embedded,
+  look: albums,
+  clearBg,
 }: {
   section: Section;
   projects: Project[];
   /** true when shown inside a desktop pop-up window */
   embedded?: boolean;
+  /** Carto Albums style, applied to portfolio and PDF popups */
+  look?: AlbumLook;
+  /** the popup has its own background, so the section must not cover it */
+  clearBg?: boolean;
 }) {
   const vars: Record<string, string> = {};
   const tf = fontStack(s.titleFont);
@@ -90,10 +97,15 @@ function SectionBody({
     ...(bf ? { fontFamily: "var(--font-body)" } : {}),
   } as CSSProperties;
 
+  if (clearBg) {
+    style.backgroundColor = "transparent";
+    style.backgroundImage = undefined;
+  }
+
   if (s.type === "profile" && embedded) {
     return (
       <section id={s.id} style={style}>
-        <ProfileView profile={s.profile ?? newProfile()} show={s.profileShow} embedded />
+        <ProfileView profile={s.profile ?? newProfile()} show={s.profileShow} embedded clearBg={clearBg} />
       </section>
     );
   }
@@ -107,6 +119,16 @@ function SectionBody({
       </section>
     );
   }
+
+  const look = embedded && (s.type === "projects" || s.type === "pdf") ? albums : undefined;
+  if (look) {
+    // only the built-in default colors are replaced; colors you chose yourself are kept
+    const plainBg = !s.bgImage && !s.bgColor2 && ["#ffffff", "#f8fafc"].includes(s.bgColor?.toLowerCase() ?? "#ffffff");
+    if (plainBg) style.backgroundColor = "transparent";
+    if ((s.textColor?.toLowerCase() ?? "#0f172a") === "#0f172a") style.color = look.text;
+    if (!bf && look.bodyFont) style.fontFamily = look.bodyFont;
+  }
+  const hasText = !!(s.eyebrow || s.title || s.body.trim());
 
   const tags = (s.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean);
   const links = parseLinks(s.links);
@@ -168,7 +190,7 @@ function SectionBody({
 
   return (
     <section id={s.id} style={style} className="scroll-mt-14">
-      <div className={`mx-auto max-w-6xl px-4 ${PAD[s.padding]} ${ALIGN[s.align]}`}>
+      <div className={`${look ? "px-5 py-5 sm:px-8" : `mx-auto max-w-6xl px-4 ${PAD[s.padding]}`} ${ALIGN[s.align]}`}>
         {pos === "above" && imgs.length > 0 && (
           <div className="mb-8">
             <Photos s={s} imgs={imgs} side={false} />
@@ -200,22 +222,23 @@ function SectionBody({
         )}
 
         {pdfs.length > 0 && (
-          <div className="mt-6 space-y-6 text-left">
+          <div className={`space-y-4 text-left ${!look || hasText ? "mt-4" : ""}`}>
             {pdfs.map((doc) => {
               const h = Math.min(1100, Math.max(320, doc.height ?? 640));
               const embed = doc.showEmbed !== false;
               return (
                 <div
                   key={doc.id || doc.url}
-                  className="overflow-hidden rounded-xl border border-slate-200/90 bg-white text-slate-900 shadow-sm"
+                  className={`overflow-hidden ${look ? "" : "rounded-xl border border-slate-200/90 bg-white text-slate-900 shadow-sm"}`}
+                  style={look && { ...look.card, color: look.text }}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-slate-50 px-4 py-3">
+                  <div className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 ${look ? "" : "border-b border-slate-200/80 bg-slate-50"}`}>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                           PDF
                         </span>
-                        <h3 className="truncate font-semibold text-slate-900">{doc.title || "Document.pdf"}</h3>
+                        <h3 className={`truncate font-semibold ${look ? "text-sm" : "text-slate-900"}`} style={look && { fontFamily: look.mono }}>{doc.title || "Document.pdf"}</h3>
                       </div>
                       {doc.description && (
                         <p className="mt-0.5 text-xs text-slate-600">{doc.description}</p>
@@ -226,14 +249,16 @@ function SectionBody({
                         href={doc.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                        className={look ? "px-3 py-1 text-xs font-medium hover:brightness-95" : "rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"}
+                        style={look?.button}
                       >
                         Open in new tab ↗
                       </a>
                       <a
                         href={doc.url}
                         download
-                        className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+                        className={look ? "px-3 py-1 text-xs font-medium hover:brightness-95" : "rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"}
+                        style={look?.activePill}
                       >
                         Download PDF
                       </a>
@@ -261,8 +286,8 @@ function SectionBody({
         )}
 
         {s.type === "projects" && (
-          <div className="mt-6 text-left">
-            <Gallery projects={projects} />
+          <div className={`text-left ${!look ? "mt-6" : hasText ? "mt-4" : ""}`}>
+            <Gallery projects={projects} look={look} />
           </div>
         )}
       </div>
